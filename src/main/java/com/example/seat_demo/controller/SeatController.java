@@ -39,22 +39,31 @@ public class SeatController {
         return seatService.getAllEmployees();
     }
 
-
     @PutMapping("/api/employees/{empId}/seat")
     public ResponseEntity<Void> updateEmployeeSeat(
             @PathVariable String empId,
             @RequestBody SeatAssignmentRequest request) {
 
-        // 員工編號必須是五個字元
+        // 檢查員工編號長度
         if (empId.length() != 5) {
             return ResponseEntity.badRequest().build();
         }
 
-        seatService.updateEmployeeSeat(
-            empId,
-            request.seatSeq()
-        );
+        // JSON 必須明確提供 seatSeq 欄位
+        if (!request.hasSeatSeq()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        Integer newSeatSeq = request.getSeatSeq();
+
+        // 座位編號必須是正整數，或 null
+        if (newSeatSeq != null && newSeatSeq <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        seatService.updateEmployeeSeat(empId, newSeatSeq);
 
         return ResponseEntity.noContent().build();
     }
+
 }
